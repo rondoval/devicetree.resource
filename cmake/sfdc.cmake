@@ -52,6 +52,9 @@ function(sfdc SFD_FILE)
         include/proto/${LIB_NAME}.h
         include/inline/${LIB_NAME}.h
     )
-    target_include_directories(${LIB_NAME} INTERFACE ${CMAKE_CURRENT_BINARY_DIR}/include)
+    target_include_directories(${LIB_NAME} INTERFACE
+        $<BUILD_INTERFACE:${CMAKE_CURRENT_BINARY_DIR}/include>
+        $<INSTALL_INTERFACE:Developer/include>
+    )
 
 endfunction(sfdc)

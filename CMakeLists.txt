@@ -4,6 +4,7 @@ project(devicetree VERSION 1.6.0)
 include(cmake/bin2h.cmake)
 include(cmake/verstring.cmake)
 include(cmake/sfdc.cmake)
+include(CMakePackageConfigHelpers)
 
 get_verstring(VERSTRING)
 sfdc(sfd/devicetree_lib.sfd)
@@ -35,5 +36,35 @@ target_link_libraries(devicetree.resource devicetree)
 set_target_properties(devicetree.resource PROPERTIES LINK_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/ldscript.lds)
 
 # no install for devicetree.resource itself, it goes to ROM
+install(TARGETS devicetree
+    EXPORT devicetreeTargets
+    INCLUDES DESTINATION Developer/include
+)
+
 install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/sfd DESTINATION Developer)
 install(DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/include DESTINATION Developer)
+
+install(EXPORT devicetreeTargets
+    NAMESPACE devicetree::
+    FILE devicetreeTargets.cmake
+    DESTINATION lib/cmake/devicetree
+)
+
+configure_package_config_file(
+    ${CMAKE_CURRENT_SOURCE_DIR}/cmake/devicetreeConfig.cmake.in
+    ${CMAKE_CURRENT_BINARY_DIR}/devicetreeConfig.cmake
+    INSTALL_DESTINATION lib/cmake/devicetree
+)
+
+write_basic_package_version_file(
+    ${CMAKE_CURRENT_BINARY_DIR}/devicetreeConfigVersion.cmake
+    VERSION ${PROJECT_VERSION}
+    COMPATIBILITY SameMajorVersion
+    ARCH_INDEPENDENT
+)
+
+install(FILES
+    ${CMAKE_CURRENT_BINARY_DIR}/devicetreeConfig.cmake
+    ${CMAKE_CURRENT_BINARY_DIR}/devicetreeConfigVersion.cmake
+    DESTINATION lib/cmake/devicetree
+)
